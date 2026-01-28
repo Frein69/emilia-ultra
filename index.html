@@ -3,127 +3,48 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Emilia Ultra Clicker</title>
+    <title>Emilia Ultra: Final</title>
     <style>
-        :root { --pink: #ff4081; --neon: #00f2fe; }
+        :root { --pink: #ff4081; }
         body { 
-            background: radial-gradient(circle at center, #1a1a2e 0%, #000 100%); 
+            background: radial-gradient(circle, #1a1a2e 0%, #000 100%); 
             color: white; text-align: center; font-family: 'Segoe UI', sans-serif; 
             margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; 
             height: 100vh; overflow: hidden; touch-action: manipulation;
         }
-
-        .score-box {
-            background: rgba(0,0,0,0.8); padding: 10px 50px; border-radius: 50px;
-            border: 2px solid var(--pink); box-shadow: 0 0 20px var(--pink);
-            margin-bottom: 20px;
-        }
-        #score { font-size: 48px; font-weight: 900; color: var(--pink); }
-
-        #waifu-box { position: relative; cursor: pointer; transition: transform 0.05s; }
-        
-        /* Стили для встроенного изображения */
-        #waifu-img { 
-            height: 55vh; width: auto; border-radius: 25px; border: 4px solid white;
-            box-shadow: 0 10px 50px rgba(0,0,0,0.8); transition: filter 0.1s;
-        }
-
-        .hit-effect { 
-            filter: sepia(100%) saturate(300%) hue-rotate(-50deg) brightness(0.9) !important;
-            transform: scale(0.97) rotate(2deg);
-        }
-
-        .pop {
-            position: fixed; color: var(--pink); font-weight: bold; font-size: 30px;
-            pointer-events: none; animation: fly 0.6s ease-out forwards;
-        }
-        @keyframes fly { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-130px) scale(1.2); } }
-
-        .panel {
-            background: rgba(20, 20, 20, 0.95); padding: 20px; border-radius: 25px;
-            margin-top: 25px; width: 300px; border: 1px solid #333;
-        }
-        button {
-            width: 100%; padding: 15px; background: var(--pink); color: white;
-            border: none; border-radius: 15px; cursor: pointer; font-weight: bold; font-size: 18px;
-            box-shadow: 0 4px 15px rgba(255, 64, 129, 0.3);
-        }
-        button:disabled { background: #222; opacity: 0.5; box-shadow: none; }
-        .vol { margin-top: 15px; font-size: 12px; color: #888; }
-        input[type=range] { width: 100%; accent-color: var(--pink); cursor: pointer; }
+        .score-box { background: rgba(0,0,0,0.8); padding: 15px 50px; border-radius: 50px; border: 3px solid var(--pink); box-shadow: 0 0 20px var(--pink); margin-bottom: 25px; }
+        #score { font-size: 50px; font-weight: 900; color: var(--pink); }
+        #hero-img { height: 50vh; border-radius: 20px; border: 4px solid white; cursor: pointer; transition: 0.1s; }
+        .hit { filter: sepia(100%) saturate(300%) hue-rotate(-50deg); transform: scale(0.95) rotate(2deg); }
+        .panel { background: rgba(20,20,20,0.9); padding: 25px; border-radius: 30px; margin-top: 30px; width: 320px; border: 1px solid #444; }
+        button { width: 100%; padding: 18px; background: var(--pink); color: white; border: none; border-radius: 20px; cursor: pointer; font-weight: bold; font-size: 20px; }
+        button:disabled { opacity: 0.3; }
     </style>
 </head>
 <body>
-
     <div class="score-box"><div id="score">0</div></div>
-    
-    <div id="waifu-box">
-        <img id="waifu-img" src="https://i.pinimg.com/736x/c1/9d/9b/c19d9b04f7678122a27b8787f7b578c9.jpg" alt="Emilia">
-    </div>
-
+    <img id="hero-img" src="https://raw.githubusercontent.com/Aris some/assets/main/emilia.png" onerror="this.src='https://via.placeholder.com/300x400?text=Emilia+Missing'" alt="Emilia">
     <div class="panel">
-        <button id="buy-btn" onclick="upgrade()">АВТОКЛИК (Ур. <span id="lvl">0</span>) - <span id="cost">10</span></button>
-        <div class="vol">Громкость: <input type="range" id="vol" min="0" max="1" step="0.1" value="0.3"></div>
+        <button id="buyBtn" onclick="buy()">АВТОКЛИК (Ур. <span id="lvl">0</span>) — <span id="cost">10</span></button>
     </div>
-
     <script>
-        const SAVE_ID = 'EMILIA_ULTRA_FINAL_V1';
-        let state = JSON.parse(localStorage.getItem(SAVE_ID)) || { score: 0, lvl: 0, cost: 10 };
-
-        const sounds = [
-            'https://www.myinstants.com/media/sounds/tuturu_1.mp3',
-            'https://www.myinstants.com/media/sounds/anime-wow-sound-effect.mp3',
-            'https://www.myinstants.com/media/sounds/baka.mp3'
-        ];
-
-        function doAction(e) {
-            state.score++;
-            
-            // Звук без "каши"
-            const audio = new Audio(sounds[Math.floor(Math.random() * sounds.length)]);
-            audio.volume = document.getElementById('vol').value;
-            audio.play().catch(()=>{});
-
-            // Визуал гнева
-            const img = document.getElementById('waifu-img');
-            img.classList.add('hit-effect');
-            setTimeout(() => img.classList.remove('hit-effect'), 100);
-
-            // Текст +1
-            const t = document.createElement('div');
-            t.className = 'pop'; t.innerText = '+1';
-            const x = e ? (e.clientX || e.pageX) : window.innerWidth/2;
-            const y = e ? (e.clientY || e.pageY) : window.innerHeight/2;
-            t.style.left = (x - 15) + 'px';
-            t.style.top = (y - 15) + 'px';
-            document.body.appendChild(t);
-            setTimeout(() => t.remove(), 600);
-
-            refresh();
-        }
-
-        document.getElementById('waifu-box').onmousedown = (e) => doAction(e);
-        window.onkeydown = (e) => { if(e.code === "Space") { e.preventDefault(); doAction(); } };
-
-        function upgrade() {
-            if (state.score >= state.cost) {
-                state.score -= state.cost;
-                state.lvl++;
-                state.cost = Math.round(state.cost * 1.75);
-                refresh();
-            }
-        }
-
-        function refresh() {
-            document.getElementById('score').innerText = Math.floor(state.score);
-            document.getElementById('lvl').innerText = state.lvl;
-            document.getElementById('cost').innerText = state.cost;
-            document.getElementById('buy-btn').disabled = state.score < state.cost;
-            localStorage.setItem(SAVE_ID, JSON.stringify(state));
-        }
-
-        setInterval(() => { if (state.lvl > 0) { state.score += (state.lvl / 10); refresh(); } }, 100);
-        refresh();
+        let s = JSON.parse(localStorage.getItem('ems_ultra_final')) || { sc: 0, lv: 0, c: 10 };
+        const img = document.getElementById('hero-img');
+        const update = () => {
+            document.getElementById('score').innerText = Math.floor(s.sc);
+            document.getElementById('lvl').innerText = s.lv;
+            document.getElementById('cost').innerText = s.c;
+            document.getElementById('buyBtn').disabled = s.sc < s.c;
+            localStorage.setItem('ems_ultra_final', JSON.stringify(s));
+        };
+        img.onclick = () => { 
+            s.sc++; img.classList.add('hit'); 
+            setTimeout(() => img.classList.remove('hit'), 100); update(); 
+        };
+        window.onkeydown = (e) => { if(e.code === "Space") { e.preventDefault(); img.onclick(); } };
+        function buy() { if(s.sc >= s.c) { s.sc -= s.c; s.lv++; s.c = Math.round(s.c * 1.8); update(); } }
+        setInterval(() => { if(s.lv > 0) { s.sc += (s.lv/10); update(); } }, 100);
+        update();
     </script>
 </body>
 </html>
